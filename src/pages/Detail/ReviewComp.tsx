@@ -1,0 +1,63 @@
+// src/pages/Detail/Review.tsx
+import { useState } from 'react'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Button } from '@/components/ui/button'
+import StarRating from '@/components/StarRating'
+import type { Shoe } from '@/types/shoes'
+import type { Review } from '@/types/review'
+
+type ReviewProps = {
+  product: Shoe
+  reviews: Review[]
+  onAddReview: (review: Review) => void
+}
+
+function ReviewComp({ product, reviews, onAddReview }: ReviewProps) {
+  const [title, setTitle] = useState('')
+  const [content, setContent] = useState('')
+  const [point, setPoint] = useState(5)
+
+  function submit() {
+    if (!title.trim() || !content.trim()) {
+      alert('제목과 내용을 입력하세요.')
+      return
+    }
+    onAddReview({
+      reviewId: Date.now(),
+      productId: product.id,
+      title,
+      review: content,
+      point,
+    })
+    setTitle('')
+    setContent('')
+    setPoint(5)
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2 rounded border p-3">
+        <StarRating value={point} onChange={setPoint} />
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="리뷰 제목" />
+        <Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="리뷰 내용" />
+        <Button onClick={submit}>등록</Button>
+      </div>
+      {reviews.length === 0 && (
+        <p className="text-center text-sm text-gray-500">아직 리뷰가 없습니다.</p>
+      )}
+      {reviews.map((r) => (
+        <div key={r.reviewId} className="space-y-1 border-b pb-3">
+          <div className="flex items-center gap-2">
+            <StarRating value={r.point} />
+            <span className="text-sm text-gray-500">({r.point}/5)</span>
+          </div>
+          <h6 className="font-bold">{r.title}</h6>
+          <p>{r.review}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default ReviewComp
